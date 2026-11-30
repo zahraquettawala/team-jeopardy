@@ -6,8 +6,8 @@ window.GAME_DATA = {
   "gameTitle": "Team Trivia Jeopardy",
   // Default teams (names can still be renamed on the start screen)
   "teams": [
-    { "name": "Team Open Source",   "members": ["Abhijeet", "Stella", "Kelvin", "Manisha"] },
-    { "name": "Team Closed Source", "members": ["Grace", "Jawad", "Zahra"] }
+    { "name": "Team Open Source",   "members": ["Abhijeet", "Stella", "Kelvin"] },
+    { "name": "Team Closed Source", "members": ["Grace", "Jawad", "Manisha"] }
   ],
   "dailyDoubles": [
     { "categoryIndex": 2, "questionIndex": 3 },
@@ -81,14 +81,14 @@ window.GAME_DATA = {
       ]
     },
     {
-      "title": "The Jawad Mystery",
-      "subtitle": "Inspired by Jawad's love for a good mystery",
+      "title": "Ctrl + Alt + Jawad",
+      "subtitle": "Inspired by Jawad's love for modern tech",
       "questions": [
-        { "value": 100, "clue": "Which planet spins so slowly that a single day there lasts longer than its entire year?", "answer": "Venus" },
-        { "value": 200, "clue": "Which country is home to the most natural lakes in the world?", "answer": "Canada" },
-        { "value": 300, "clue": "Released in 1937, what was Walt Disney's first full-length animated feature film?", "answer": "Snow White and the Seven Dwarfs" },
-        { "value": 400, "clue": "What is the smallest bone in the human body, located in the middle ear?", "answer": "The stapes (or stirrup)" },
-        { "value": 500, "clue": "Riddle: I speak without a mouth and hear without ears. I have no body, but I come alive with wind. What am I?", "answer": "An echo" }
+        { "value": 100, "clue": "What term describes an AI model confidently making up facts that sound plausible but aren't true?", "answer": "Hallucination" },
+        { "value": 200, "clue": "Led by CEO Jensen Huang, which company makes the H100 GPUs that power much of today's AI training?", "answer": "NVIDIA" },
+        { "value": 300, "clue": "What does the 'GPT' in ChatGPT stand for?", "answer": "Generative Pre-trained Transformer" },
+        { "value": 400, "clue": "Complete the title of the 2017 Google research paper that introduced the Transformer architecture: 'Attention Is ___'", "answer": "All You Need" },
+        { "value": 500, "clue": "Moore's Law predicts that the number of transistors on a chip doubles roughly every how many years?", "answer": "Two years" }
       ]
     }
   ],

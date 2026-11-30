@@ -543,6 +543,8 @@
     }
   });
 
+  // keep rosters in sync with questions.js even for a saved game
+  S.teams.forEach((t, i) => { if (DATA.teams && DATA.teams[i]) t.members = DATA.teams[i].members; });
   renderBoard(); renderScores();
   if (!S.teams.length) openSetup();
 })();
