@@ -90,6 +90,7 @@
     padding: 8px 18px 10px; box-shadow: 0 6px 18px rgba(0,0,0,.5);
   }
   .team .n { font-size: clamp(14px, 1.3vw, 22px); font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
+  .team .m { font-size: clamp(11px, .9vw, 15px); color: var(--gold-soft); opacity: .85; margin-top: 2px; }
   .team .sc {
     font-size: clamp(24px, 2.6vw, 44px); font-weight: 900; color: var(--gold);
     text-shadow: 2px 2px 0 #000; cursor: pointer;
@@ -291,6 +292,7 @@
     S.teams.forEach((t, i) => {
       const card = el("div", "team" + (i === bumpIdx ? " bump" : ""));
       card.append(el("div", "n", t.name));
+      if (t.members && t.members.length) card.append(el("div", "m", t.members.join(" · ")));
       const sc = el("div", "sc" + (t.score < 0 ? " neg" : ""), fmt(t.score));
       sc.title = "Click to adjust score manually";
       sc.onclick = () => {
@@ -489,7 +491,8 @@
   /* ---------- Setup / Teams ---------- */
   function openSetup() {
     const box = $("teamInputs"); box.innerHTML = "";
-    const names = S.teams.length ? S.teams.map(t => t.name) : ["Team 1", "Team 2"];
+    const names = S.teams.length ? S.teams.map(t => t.name)
+      : (DATA.teams && DATA.teams.length ? DATA.teams.map(t => t.name) : ["Team 1", "Team 2"]);
     names.forEach(n => addInput(n));
     show("setup"); box.querySelector("input")?.select();
   }
@@ -504,7 +507,11 @@
   $("startBtn").onclick = () => {
     const names = [...$("teamInputs").querySelectorAll("input")].map(i => i.value.trim()).filter(Boolean);
     if (names.length < 2) { alert("Enter at least 2 team names."); return; }
-    S.teams = names.map((n, i) => ({ name: n, score: S.teams[i] ? S.teams[i].score : 0 }));
+    S.teams = names.map((n, i) => ({
+      name: n,
+      score: S.teams[i] ? S.teams[i].score : 0,
+      members: (DATA.teams && DATA.teams[i] && DATA.teams[i].members) || [],
+    }));
     save(); hide("setup"); renderScores(); renderBoard();
   };
 

@@ -4,6 +4,11 @@
 // ============================================================
 window.GAME_DATA = {
   "gameTitle": "Team Trivia Jeopardy",
+  // Default teams (names can still be renamed on the start screen)
+  "teams": [
+    { "name": "Team Open Source",   "members": ["Abhijeet", "Stella", "Kelvin", "Manisha"] },
+    { "name": "Team Closed Source", "members": ["Grace", "Jawad", "Zahra"] }
+  ],
   "dailyDoubles": [
     { "categoryIndex": 2, "questionIndex": 3 },
     { "categoryIndex": 4, "questionIndex": 2 }
