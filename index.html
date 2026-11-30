@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Team Trivia Jeopardy</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
+<style>
+  :root {
+    --blue: #060ce9;
+    --blue-dark: #030785;
+    --blue-deep: #01033d;
+    --gold: #ffcc00;
+    --gold-soft: #ffe27a;
+    --white: #ffffff;
+    --red: #ff5a5a;
+    --green: #3ddc84;
+    --font: "Helvetica Neue", "Arial Black", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: radial-gradient(ellipse at top, #0a1170 0%, var(--blue-deep) 70%) fixed;
+    color: var(--white);
+    font-family: var(--font);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    user-select: none;
+  }
+  button { font-family: inherit; cursor: pointer; }
+
+  /* ---------- Header ---------- */
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 20px; gap: 12px;
+  }
+  header h1 {
+    margin: 0; font-size: clamp(20px, 2.6vw, 38px); letter-spacing: 1px;
+    color: var(--gold); text-shadow: 3px 3px 0 #000; text-transform: uppercase;
+  }
+  .hbtns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    background: var(--blue); color: var(--white); border: 2px solid var(--gold);
+    padding: 8px 16px; border-radius: 6px; font-weight: 800; font-size: 15px;
+    text-transform: uppercase; letter-spacing: .5px; transition: transform .1s, background .15s;
+  }
+  .btn:hover { background: #2a30ff; transform: translateY(-1px); }
+  .btn.gold { background: var(--gold); color: var(--blue-dark); }
+  .btn.gold:hover { background: var(--gold-soft); }
+  .btn.ghost { background: transparent; border-color: rgba(255,255,255,.35); }
+  .btn.big { font-size: clamp(16px, 1.6vw, 24px); padding: 12px 28px; }
+  .btn:disabled { opacity: .35; cursor: default; transform: none; }
+
+  /* ---------- Board ---------- */
+  main { flex: 1; padding: 0 20px; min-height: 0; display: flex; }
+  #board {
+    flex: 1; display: grid; gap: 6px;
+    grid-template-columns: repeat(var(--cols), 1fr);
+    grid-template-rows: auto repeat(5, 1fr);
+    background: #000; padding: 6px; border-radius: 8px;
+    box-shadow: 0 10px 40px rgba(0,0,0,.6);
+  }
+  .cat {
+    background: var(--blue); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center;
+    padding: 12px 6px; min-height: 90px;
+  }
+  .cat .t {
+    font-size: clamp(13px, 1.55vw, 26px); font-weight: 900; text-transform: uppercase;
+    text-shadow: 2px 2px 0 #000; line-height: 1.1;
+  }
+  .cat .s {
+    margin-top: 6px; font-size: clamp(10px, .95vw, 15px); color: var(--gold-soft);
+    font-weight: 700; letter-spacing: 1px; text-transform: uppercase; opacity: .9;
+  }
+  .tile {
+    background: var(--blue); border: none; color: var(--gold);
+    font-size: clamp(22px, 3.4vw, 60px); font-weight: 900;
+    text-shadow: 3px 3px 0 #000; display: flex; align-items: center; justify-content: center;
+    transition: transform .12s, background .2s, filter .2s;
+  }
+  .tile:hover:not(.used) { background: #2a30ff; transform: scale(1.03); z-index: 2; }
+  .tile.used { background: var(--blue-dark); color: transparent; text-shadow: none; cursor: default; filter: brightness(.55); }
+
+  /* ---------- Scoreboard ---------- */
+  footer { display: flex; gap: 14px; justify-content: center; padding: 14px 20px 18px; flex-wrap: wrap; }
+  .team {
+    background: linear-gradient(180deg, var(--blue) 0%, var(--blue-dark) 100%);
+    border: 3px solid var(--gold); border-radius: 10px; min-width: 180px; text-align: center;
+    padding: 8px 18px 10px; box-shadow: 0 6px 18px rgba(0,0,0,.5);
+  }
+  .team .n { font-size: clamp(14px, 1.3vw, 22px); font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
+  .team .sc {
+    font-size: clamp(24px, 2.6vw, 44px); font-weight: 900; color: var(--gold);
+    text-shadow: 2px 2px 0 #000; cursor: pointer;
+  }
+  .team .sc.neg { color: var(--red); }
+  .team.bump { animation: bump .45s; }
+  @keyframes bump { 40% { transform: scale(1.12); } }
+
+  /* ---------- Overlays ---------- */
+  .overlay {
+    position: fixed; inset: 0; z-index: 50; display: none;
+    align-items: center; justify-content: center; flex-direction: column;
+    background: var(--blue); padding: 4vh 6vw; text-align: center;
+  }
+  .overlay.show { display: flex; animation: zoomIn .35s cubic-bezier(.2,.9,.3,1.2); }
+  @keyframes zoomIn { from { transform: scale(.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .ov-head { position: absolute; top: 3vh; left: 0; right: 0; font-weight: 900; text-transform: uppercase;
+    font-size: clamp(16px, 2vw, 30px); letter-spacing: 2px; color: var(--gold-soft); }
+  .ov-head .v { color: var(--gold); margin-left: 14px; }
+  .close-x { position: absolute; top: 2.5vh; right: 2.5vw; }
+  .clue-text {
+    font-size: clamp(26px, 4vw, 68px); font-weight: 800; line-height: 1.25; text-transform: uppercase;
+    text-shadow: 4px 4px 0 #000; max-width: 1400px;
+  }
+  .answer {
+    margin-top: 4vh; font-size: clamp(22px, 3.2vw, 54px); color: var(--gold); font-weight: 900;
+    text-shadow: 3px 3px 0 #000; text-transform: uppercase; min-height: 1.3em;
+  }
+  .answer.hidden { visibility: hidden; }
+  .answer.reveal { animation: fadeUp .4s; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } }
+  .controls { margin-top: 4vh; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .award { margin-top: 3vh; display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  .award .row {
+    background: rgba(0,0,0,.25); border: 2px solid rgba(255,255,255,.25); border-radius: 10px;
+    padding: 8px 12px; display: flex; align-items: center; gap: 10px;
+  }
+  .award .row.done { border-color: var(--gold); }
+  .award .nm { font-weight: 800; text-transform: uppercase; font-size: clamp(13px, 1.2vw, 18px); min-width: 70px; }
+  .pm { border: none; border-radius: 6px; padding: 8px 12px; font-weight: 900; font-size: 15px; color: #fff; }
+  .pm.plus { background: var(--green); color: #032; }
+  .pm.minus { background: var(--red); }
+  .pm:disabled { opacity: .3; cursor: default; }
+  .hint { position: absolute; bottom: 2vh; left: 0; right: 0; font-size: 13px; opacity: .55; }
+
+  /* Daily double */
+  .dd-title {
+    font-size: clamp(50px, 10vw, 170px); font-weight: 900; color: var(--gold); line-height: .95;
+    text-shadow: 6px 6px 0 #000; transform: rotate(-4deg); animation: ddspin .9s cubic-bezier(.2,.9,.3,1.3);
+  }
+  @keyframes ddspin { from { transform: rotate(-720deg) scale(0); } to { transform: rotate(-4deg) scale(1); } }
+  .dd-form { margin-top: 5vh; display: flex; flex-direction: column; gap: 18px; align-items: center; }
+  .pick { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .pick button { background: transparent; color: #fff; border: 2px solid rgba(255,255,255,.4); border-radius: 8px;
+    padding: 10px 18px; font-weight: 800; font-size: 18px; text-transform: uppercase; }
+  .pick button.on { background: var(--gold); color: var(--blue-dark); border-color: var(--gold); }
+  input.wager, input.tname {
+    font-family: inherit; font-size: 26px; font-weight: 800; text-align: center; width: 220px;
+    padding: 10px; border-radius: 8px; border: 3px solid var(--gold); background: var(--blue-deep); color: var(--gold);
+  }
+  input.tname { width: 320px; font-size: 22px; color: #fff; text-align: left; }
+  .label { font-size: 16px; opacity: .8; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; }
+
+  /* Timer bar */
+  .timer { width: min(900px, 80vw); height: 18px; background: rgba(0,0,0,.35); border-radius: 9px; overflow: hidden; margin-top: 3vh; border: 2px solid rgba(255,255,255,.3); }
+  .timer > div { height: 100%; width: 100%; background: linear-gradient(90deg, var(--red), var(--gold)); transform-origin: left; }
+  .tleft { font-size: clamp(28px, 3vw, 50px); font-weight: 900; color: var(--gold); margin-top: 1vh; text-shadow: 2px 2px 0 #000; }
+
+  /* Final */
+  .final-grid { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; margin-top: 3vh; }
+  .fcard { background: rgba(0,0,0,.25); border: 2px solid var(--gold); border-radius: 12px; padding: 14px 18px; min-width: 210px; }
+  .fcard .nm { font-weight: 900; text-transform: uppercase; font-size: 20px; }
+  .fcard .cur { opacity: .7; font-size: 14px; margin: 4px 0 10px; }
+  .fcard input.wager { width: 170px; font-size: 22px; }
+  .fcard .res { margin-top: 8px; font-size: 22px; font-weight: 900; }
+  .winner { font-size: clamp(40px, 6vw, 100px); font-weight: 900; color: var(--gold); text-shadow: 5px 5px 0 #000; text-transform: uppercase; }
+  .standings { margin-top: 4vh; font-size: clamp(20px, 2.2vw, 36px); font-weight: 800; line-height: 1.6; }
+  .confetti { position: fixed; top: -20px; width: 12px; height: 18px; z-index: 60; pointer-events: none; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+
+  /* Setup */
+  #setup { background: radial-gradient(ellipse at top, var(--blue) 0%, var(--blue-deep) 80%); }
+  .setup-title { font-size: clamp(40px, 6vw, 96px); font-weight: 900; color: var(--gold); text-shadow: 5px 5px 0 #000; text-transform: uppercase; line-height: 1; }
+  .team-inputs { display: flex; flex-direction: column; gap: 12px; margin: 4vh 0 3vh; align-items: center; }
+  .team-inputs .r { display: flex; gap: 8px; align-items: center; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 id="gameTitle">Team Trivia Jeopardy</h1>
+  <div class="hbtns">
+    <button class="btn gold" id="finalBtn">Final Jeopardy</button>
+    <button class="btn ghost" id="teamsBtn">Teams</button>
+    <button class="btn ghost" id="resetBtn">Reset Game</button>
+  </div>
+</header>
+<main><div id="board"></div></main>
+<footer id="scores"></footer>
+
+<!-- Setup -->
+<div class="overlay" id="setup">
+  <div class="setup-title" id="setupTitle">Team Trivia</div>
+  <div class="label" style="margin-top:2vh">Enter 2–4 team names</div>
+  <div class="team-inputs" id="teamInputs"></div>
+  <div class="controls">
+    <button class="btn ghost" id="addTeam">+ Add team</button>
+    <button class="btn gold big" id="startBtn">Let's Play</button>
+  </div>
+</div>
+
+<!-- Clue -->
+<div class="overlay" id="clue">
+  <div class="ov-head"><span id="cCat"></span><span class="v" id="cVal"></span></div>
+  <button class="btn ghost close-x" id="cClose">Return to Board ✕</button>
+  <div id="ddStage" style="display:none">
+    <div class="dd-title">Daily<br>Double!</div>
+    <div class="dd-form">
+      <div class="label">Which team found it?</div>
+      <div class="pick" id="ddPick"></div>
+      <div class="label" id="ddMax"></div>
+      <input class="wager" id="ddWager" type="number" min="5" step="100" placeholder="Wager" />
+      <button class="btn gold big" id="ddGo">Show the Clue</button>
+    </div>
+  </div>
+  <div id="clueStage">
+    <div class="clue-text" id="cText"></div>
+    <div class="answer hidden" id="cAns"></div>
+    <div class="controls">
+      <button class="btn gold big" id="revealBtn">Reveal Answer</button>
+    </div>
+    <div class="award" id="award"></div>
+  </div>
+  <div class="hint">Space = reveal answer · Esc = back to board</div>
+</div>
+
+<!-- Final -->
+<div class="overlay" id="final">
+  <div class="ov-head">Final Jeopardy</div>
+  <button class="btn ghost close-x" id="fClose">Back to Board ✕</button>
+  <div id="fBody" style="width:100%; display:flex; flex-direction:column; align-items:center;"></div>
+</div>
+
+<script src="questions.js"></script>
+<script>
+(() => {
+  const DATA = window.GAME_DATA;
+  const KEY = "team-jeopardy-state-v1";
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const fmt = (n) => (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString();
+  const ddSet = new Set((DATA.dailyDoubles || []).map(d => d.categoryIndex + "-" + d.questionIndex));
+
+  let S = load() || { teams: [], used: {} };
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
+  function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
+
+  document.title = DATA.gameTitle;
+  $("gameTitle").textContent = DATA.gameTitle;
+  $("setupTitle").textContent = DATA.gameTitle;
+
+  /* ---------- Sound (tiny synthesized blips, no files) ---------- */
+  let actx;
+  function tone(freq, dur = .15, type = "sine", when = 0, vol = .2) {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.value = freq;
+      const t = actx.currentTime + when;
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+      o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur);
+    } catch {}
+  }
+  const sfx = {
+    right: () => { tone(660, .12, "triangle"); tone(990, .25, "triangle", .1); },
+    wrong: () => { tone(180, .35, "sawtooth", 0, .12); },
+    dd: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .2, "square", i * .09, .08)),
+    chime: () => [784, 659, 523].forEach((f, i) => tone(f, .5, "sine", i * .25)),
+  };
+
+  /* ---------- Board ---------- */
+  function renderBoard() {
+    const b = $("board"); b.innerHTML = "";
+    b.style.setProperty("--cols", DATA.categories.length);
+    DATA.categories.forEach(c => {
+      const d = el("div", "cat"); d.append(el("div", "t", c.title)); if (c.subtitle) d.append(el("div", "s", c.subtitle)); b.append(d);
+    });
+    for (let q = 0; q < 5; q++) DATA.categories.forEach((c, ci) => {
+      const item = c.questions[q]; if (!item) { b.append(el("div", "tile used")); return; }
+      const id = ci + "-" + q;
+      const t = el("button", "tile" + (S.used[id] ? " used" : ""), "$" + item.value);
+      if (!S.used[id]) t.onclick = () => openClue(ci, q);
+      b.append(t);
+    });
+  }
+
+  function renderScores(bumpIdx) {
+    const f = $("scores"); f.innerHTML = "";
+    S.teams.forEach((t, i) => {
+      const card = el("div", "team" + (i === bumpIdx ? " bump" : ""));
+      card.append(el("div", "n", t.name));
+      const sc = el("div", "sc" + (t.score < 0 ? " neg" : ""), fmt(t.score));
+      sc.title = "Click to adjust score manually";
+      sc.onclick = () => {
+        const v = prompt(`Set score for ${t.name}:`, t.score);
+        if (v !== null && !isNaN(parseInt(v))) { t.score = parseInt(v); save(); renderScores(i); }
+      };
+      card.append(sc); f.append(card);
+    });
+  }
+
+  function addPoints(i, pts) {
+    S.teams[i].score += pts; save(); renderScores(i);
+    pts >= 0 ? sfx.right() : sfx.wrong();
+  }
+
+  /* ---------- Clue modal ---------- */
+  let cur = null; // {ci, q, value, dd, team, revealed, scored}
+  function openClue(ci, q) {
+    const cat = DATA.categories[ci], item = cat.questions[q];
+    cur = { ci, q, value: item.value, dd: ddSet.has(ci + "-" + q), team: null, revealed: false, scored: false };
+    $("cCat").textContent = cat.title; $("cVal").textContent = "$" + item.value;
+    $("cText").textContent = item.clue;
+    $("cAns").textContent = item.answer; $("cAns").className = "answer hidden";
+    $("revealBtn").style.display = "";
+    show("clue");
+    if (cur.dd) { startDD(); } else { $("ddStage").style.display = "none"; $("clueStage").style.display = ""; renderAward(); }
+  }
+
+  function startDD() {
+    $("ddStage").style.display = ""; $("clueStage").style.display = "none";
+    $("cVal").textContent = "";
+    sfx.dd();
+    const pick = $("ddPick"); pick.innerHTML = "";
+    const maxFor = (i) => Math.max(S.teams[i].score, 500);
+    S.teams.forEach((t, i) => {
+      const b = el("button", "", t.name);
+      b.onclick = () => {
+        cur.team = i; [...pick.children].forEach(x => x.classList.remove("on")); b.classList.add("on");
+        $("ddMax").textContent = `Wager $5 – ${fmt(maxFor(i))}`; $("ddWager").max = maxFor(i); $("ddWager").focus();
+      };
+      pick.append(b);
+    });
+    if (S.teams.length === 1) pick.children[0].click();
+    $("ddMax").textContent = ""; $("ddWager").value = "";
+    $("ddGo").onclick = () => {
+      if (cur.team == null) { alert("Pick the team that chose this tile."); return; }
+      let w = parseInt($("ddWager").value);
+      if (isNaN(w) || w < 5) { alert("Enter a wager of at least $5."); return; }
+      w = Math.min(w, maxFor(cur.team));
+      cur.value = w;
+      $("cVal").textContent = `${S.teams[cur.team].name} wagers ${fmt(w)}`;
+      $("ddStage").style.display = "none"; $("clueStage").style.display = ""; renderAward();
+    };
+  }
+
+  function renderAward() {
+    const a = $("award"); a.innerHTML = "";
+    const tried = new Set();
+    S.teams.forEach((t, i) => {
+      if (cur.dd && i !== cur.team) return;
+      const row = el("div", "row"); row.append(el("span", "nm", t.name));
+      const plus = el("button", "pm plus", "+" + cur.value), minus = el("button", "pm minus", "−" + cur.value);
+      plus.onclick = () => {
+        addPoints(i, cur.value); cur.scored = true; reveal();
+        [...a.querySelectorAll("button")].forEach(b => b.disabled = true); row.classList.add("done");
+      };
+      minus.onclick = () => {
+        addPoints(i, -cur.value); cur.scored = true; tried.add(i);
+        plus.disabled = minus.disabled = true;
+        if (cur.dd) reveal();
+      };
+      row.append(plus, minus); a.append(row);
+    });
+  }
+
+  function reveal() {
+    if (!cur || cur.revealed) return;
+    cur.revealed = true;
+    $("cAns").className = "answer reveal"; $("revealBtn").style.display = "none";
+  }
+
+  function closeClue() {
+    if (!cur) return;
+    // only retire the tile if the clue was actually played
+    if (cur.revealed || cur.scored) { S.used[cur.ci + "-" + cur.q] = true; save(); }
+    cur = null; hide("clue"); renderBoard();
+  }
+
+  /* ---------- Final Jeopardy ---------- */
+  let F = null, timerId = null;
+  function openFinal() {
+    if (!S.teams.length) return;
+    F = { step: "category", wagers: S.teams.map(() => ""), results: S.teams.map(() => null) };
+    show("final"); renderFinal();
+  }
+  function renderFinal() {
+    const body = $("fBody"); body.innerHTML = "";
+    const FJ = DATA.finalJeopardy;
+    if (F.step === "category") {
+      body.append(el("div", "label", "Tonight's final category"));
+      const ct = el("div", "clue-text", FJ.category); ct.style.marginTop = "2vh"; ct.style.color = "var(--gold)"; body.append(ct);
+      body.append(Object.assign(el("div", "label", "Each team: secretly decide a wager (0 up to your score)"), { style: "margin-top:4vh" }));
+      const g = el("div", "final-grid");
+      S.teams.forEach((t, i) => {
+        const c = el("div", "fcard"); c.append(el("div", "nm", t.name), el("div", "cur", "Score: " + fmt(t.score)));
+        const inp = el("input", "wager"); inp.type = "number"; inp.min = 0; inp.placeholder = "Wager";
+        inp.value = F.wagers[i]; inp.oninput = () => F.wagers[i] = inp.value;
+        if (t.score <= 0) { inp.value = 0; F.wagers[i] = "0"; inp.disabled = true; }
+        c.append(inp); g.append(c);
+      });
+      body.append(g);
+      const go = el("button", "btn gold big", "Lock Wagers & Show Clue"); go.style.marginTop = "4vh";
+      go.onclick = () => {
+        for (let i = 0; i < S.teams.length; i++) {
+          const w = parseInt(F.wagers[i]), max = Math.max(S.teams[i].score, 0);
+          if (isNaN(w) || w < 0 || w > max) { alert(`${S.teams[i].name}: wager must be between $0 and ${fmt(max)}.`); return; }
+          F.wagers[i] = w;
+        }
+        F.step = "clue"; renderFinal();
+      };
+      body.append(go);
+    } else if (F.step === "clue") {
+      body.append(el("div", "label", FJ.category));
+      const ct = el("div", "clue-text", FJ.clue); ct.style.marginTop = "2vh"; body.append(ct);
+      const bar = el("div", "timer"); const fill = el("div"); bar.append(fill); body.append(bar);
+      const left = el("div", "tleft", "30"); body.append(left);
+      const ctr = el("div", "controls");
+      const start = el("button", "btn gold big", "Start 30s Timer");
+      const ans = el("button", "btn big", "Reveal Answer");
+      start.onclick = () => runTimer(30, fill, left, start);
+      ans.onclick = () => { stopTimer(); F.step = "answer"; renderFinal(); };
+      ctr.append(start, ans); body.append(ctr);
+    } else if (F.step === "answer") {
+      body.append(el("div", "label", FJ.category));
+      const ct = el("div", "clue-text", FJ.clue); ct.style.fontSize = "clamp(18px,2.2vw,36px)"; ct.style.marginTop = "1vh"; body.append(ct);
+      const a = el("div", "answer reveal", FJ.answer); body.append(a);
+      const g = el("div", "final-grid");
+      S.teams.forEach((t, i) => {
+        const c = el("div", "fcard"); c.append(el("div", "nm", t.name), el("div", "cur", "Wagered " + fmt(F.wagers[i])));
+        const ok = el("button", "pm plus", "✓ Correct"), no = el("button", "pm minus", "✗ Wrong");
+        const res = el("div", "res");
+        const paint = () => {
+          ok.style.outline = F.results[i] === true ? "3px solid #fff" : "none";
+          no.style.outline = F.results[i] === false ? "3px solid #fff" : "none";
+          res.textContent = F.results[i] == null ? "" : fmt(t.score + (F.results[i] ? 1 : -1) * F.wagers[i]);
+        };
+        ok.onclick = () => { F.results[i] = true; sfx.right(); paint(); };
+        no.onclick = () => { F.results[i] = false; sfx.wrong(); paint(); };
+        const r = el("div"); r.style.display = "flex"; r.style.gap = "8px"; r.style.justifyContent = "center";
+        r.append(ok, no); c.append(r, res); paint(); g.append(c);
+      });
+      body.append(g);
+      const done = el("button", "btn gold big", "Final Scores!"); done.style.marginTop = "4vh";
+      done.onclick = () => {
+        if (F.results.some(r => r == null)) { alert("Mark every team correct or wrong first."); return; }
+        S.teams.forEach((t, i) => t.score += (F.results[i] ? 1 : -1) * F.wagers[i]);
+        S.finalDone = true; save(); renderScores(); F.step = "results"; renderFinal();
+      };
+      body.append(done);
+    } else if (F.step === "results") {
+      const sorted = S.teams.map((t, i) => ({ ...t, i })).sort((a, b) => b.score - a.score);
+      const top = sorted[0].score, winners = sorted.filter(t => t.score === top);
+      body.append(el("div", "label", winners.length > 1 ? "It's a tie!" : "And the winner is…"));
+      body.append(el("div", "winner", winners.map(w => w.name).join(" & ")));
+      const st = el("div", "standings");
+      sorted.forEach((t, r) => st.append(el("div", "", `${r + 1}. ${t.name} — ${fmt(t.score)}`)));
+      body.append(st);
+      sfx.chime(); confetti();
+    }
+  }
+  function runTimer(sec, fill, left, btn) {
+    stopTimer(); btn.disabled = true;
+    const end = Date.now() + sec * 1000;
+    fill.style.transition = "none"; fill.style.transform = "scaleX(1)";
+    timerId = setInterval(() => {
+      const ms = Math.max(0, end - Date.now());
+      fill.style.transform = `scaleX(${ms / (sec * 1000)})`;
+      left.textContent = Math.ceil(ms / 1000);
+      if (ms <= 5000 && ms > 0 && Math.ceil(ms / 1000) !== runTimer.last) { runTimer.last = Math.ceil(ms / 1000); tone(880, .08, "square", 0, .05); }
+      if (ms === 0) { stopTimer(); left.textContent = "Time's up!"; sfx.chime(); btn.disabled = false; btn.textContent = "Restart Timer"; }
+    }, 100);
+  }
+  function stopTimer() { if (timerId) clearInterval(timerId); timerId = null; }
+  function confetti() {
+    const colors = ["#ffcc00", "#ffffff", "#3ddc84", "#ff5a5a", "#5ab8ff"];
+    for (let i = 0; i < 120; i++) {
+      const c = el("div", "confetti");
+      c.style.left = Math.random() * 100 + "vw";
+      c.style.background = colors[i % colors.length];
+      c.style.animationDuration = 2 + Math.random() * 3 + "s";
+      c.style.animationDelay = Math.random() * 1.5 + "s";
+      document.body.append(c); setTimeout(() => c.remove(), 7000);
+    }
+  }
+
+  /* ---------- Setup / Teams ---------- */
+  function openSetup() {
+    const box = $("teamInputs"); box.innerHTML = "";
+    const names = S.teams.length ? S.teams.map(t => t.name) : ["Team 1", "Team 2"];
+    names.forEach(n => addInput(n));
+    show("setup"); box.querySelector("input")?.select();
+  }
+  function addInput(val) {
+    const box = $("teamInputs"); if (box.children.length >= 4) return;
+    const r = el("div", "r"); const inp = el("input", "tname"); inp.value = val || `Team ${box.children.length + 1}`; inp.maxLength = 24;
+    const x = el("button", "btn ghost", "✕"); x.onclick = () => { if (box.children.length > 2) r.remove(); };
+    r.append(inp, x); box.append(r);
+    $("addTeam").disabled = box.children.length >= 4;
+  }
+  $("addTeam").onclick = () => addInput();
+  $("startBtn").onclick = () => {
+    const names = [...$("teamInputs").querySelectorAll("input")].map(i => i.value.trim()).filter(Boolean);
+    if (names.length < 2) { alert("Enter at least 2 team names."); return; }
+    S.teams = names.map((n, i) => ({ name: n, score: S.teams[i] ? S.teams[i].score : 0 }));
+    save(); hide("setup"); renderScores(); renderBoard();
+  };
+
+  /* ---------- Header buttons ---------- */
+  $("finalBtn").onclick = () => {
+    const left = DATA.categories.reduce((n, c, ci) => n + c.questions.filter((_, q) => !S.used[ci + "-" + q]).length, 0);
+    if (left > 0 && !confirm(`${left} clue(s) are still on the board. Go to Final Jeopardy anyway?`)) return;
+    openFinal();
+  };
+  $("teamsBtn").onclick = openSetup;
+  $("resetBtn").onclick = () => {
+    if (!confirm("Reset the whole game? All scores and played clues will be cleared.")) return;
+    S = { teams: S.teams.map(t => ({ name: t.name, score: 0 })), used: {} }; save();
+    renderBoard(); renderScores(); openSetup();
+  };
+  $("cClose").onclick = closeClue;
+  $("revealBtn").onclick = reveal;
+  $("fClose").onclick = () => { stopTimer(); hide("final"); };
+
+  function show(id) { $(id).classList.add("show"); }
+  function hide(id) { $(id).classList.remove("show"); }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "INPUT") { if (e.key === "Enter" && $("ddStage").style.display !== "none" && cur) $("ddGo").click(); return; }
+    if (e.code === "Space" && cur && $("clueStage").style.display !== "none") { e.preventDefault(); reveal(); }
+    if (e.key === "Escape") {
+      if (cur) closeClue();
+      else if ($("final").classList.contains("show")) { stopTimer(); hide("final"); }
+    }
+  });
+
+  renderBoard(); renderScores();
+  if (!S.teams.length) openSetup();
+})();
+</script>
+</body>
+</html>
