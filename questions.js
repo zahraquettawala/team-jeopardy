@@ -16,7 +16,7 @@ window.GAME_DATA = {
   "categories": [
     {
       "title": "Take a Hike",
-      "subtitle": "Kelvin",
+      "subtitle": "Inspired by Kelvin's love for hiking & camping",
       "questions": [
         { "value": 100, "clue": "What three-word phrase summarizes the outdoor ethics principle of packing out everything you pack in?", "answer": "Leave No Trace" },
         { "value": 200, "clue": "What do hikers call the painted markings on trees or rocks used to indicate the path of a trail?", "answer": "Blazes" },
@@ -27,7 +27,7 @@ window.GAME_DATA = {
     },
     {
       "title": "Be Our Guest",
-      "subtitle": "Manisha",
+      "subtitle": "Inspired by Manisha's love for Disney",
       "questions": [
         { "value": 100, "clue": "What is the name of Mulan's fast-talking miniature dragon sidekick?", "answer": "Mushu" },
         { "value": 200, "clue": "Which Disney villain sings the song 'Poor Unfortunate Souls'?", "answer": "Ursula (The Little Mermaid)" },
@@ -38,7 +38,7 @@ window.GAME_DATA = {
     },
     {
       "title": "Gears & Gauges",
-      "subtitle": "Abhijeet",
+      "subtitle": "Inspired by Abhijeet's love for cars & watches",
       "questions": [
         { "value": 100, "clue": "Which component in a car's engine ignites the compressed air-fuel mixture inside the cylinders?", "answer": "Spark plug" },
         { "value": 200, "clue": "What do you call the small, rotating hands or dials inside the main dial of a chronograph watch?", "answer": "Subdials (or registers)" },
@@ -49,7 +49,7 @@ window.GAME_DATA = {
     },
     {
       "title": "Yes, Chef!",
-      "subtitle": "Grace",
+      "subtitle": "Inspired by Grace's love for cooking",
       "questions": [
         { "value": 100, "clue": "What are the three aromatic vegetables that make up a traditional French mirepoix?", "answer": "Onions, carrots, and celery" },
         { "value": 200, "clue": "What chemical reaction between amino acids and reducing sugars gives browned food its distinctive, savory flavor?", "answer": "The Maillard reaction" },
@@ -60,7 +60,7 @@ window.GAME_DATA = {
     },
     {
       "title": "Drop the Beat",
-      "subtitle": "Zahra",
+      "subtitle": "Inspired by Zahra's love for music tech",
       "questions": [
         { "value": 100, "clue": "What does the acronym MIDI stand for?", "answer": "Musical Instrument Digital Interface" },
         { "value": 200, "clue": "Which iconic Roland drum machine, released in 1980, defined the sound of hip-hop and electronic music with its booming bass kick?", "answer": "TR-808" },
@@ -71,7 +71,7 @@ window.GAME_DATA = {
     },
     {
       "title": "Just Dance",
-      "subtitle": "Stella",
+      "subtitle": "Inspired by Stella's love for dance",
       "questions": [
         { "value": 100, "clue": "Which energetic swing dance originated in Harlem in the 1920s and is named after aviator Charles Lindbergh?", "answer": "The Lindy Hop" },
         { "value": 200, "clue": "Michael Jackson famously debuted the Moonwalk during a 1983 television special while performing which song?", "answer": "'Billie Jean'" },
@@ -82,7 +82,7 @@ window.GAME_DATA = {
     },
     {
       "title": "The Jawad Mystery",
-      "subtitle": "Wildcard",
+      "subtitle": "Inspired by Jawad's love for a good mystery",
       "questions": [
         { "value": 100, "clue": "Which planet spins so slowly that a single day there lasts longer than its entire year?", "answer": "Venus" },
         { "value": 200, "clue": "Which country is home to the most natural lakes in the world?", "answer": "Canada" },
